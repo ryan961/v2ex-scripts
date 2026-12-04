@@ -324,6 +324,20 @@ const messages = {
     "\u753b\u50cf\u30d7\u30ec\u30d3\u30e5\u30fc",
     "\uc774\ubbf8\uc9c0 \ubbf8\ub9ac\ubcf4\uae30",
   ],
+  imageZoomOut: ["Zoom out", "\u7f29\u5c0f", "\u7e2e\u5c0f", "\ucd95\uc18c"],
+  imageZoomIn: ["Zoom in", "\u653e\u5927", "\u62e1\u5927", "\ud655\ub300"],
+  imageFit: [
+    "Fit to window",
+    "\u9002\u5e94\u7a97\u53e3",
+    "\u30a6\u30a3\u30f3\u30c9\u30a6\u306b\u5408\u308f\u305b\u308b",
+    "\ucc3d\uc5d0 \ub9de\ucd94\uae30",
+  ],
+  imageResize: [
+    "Resize image window with arrow keys",
+    "\u7528\u65b9\u5411\u952e\u8c03\u6574\u56fe\u7247\u7a97\u53e3\u5927\u5c0f",
+    "\u77e2\u5370\u30ad\u30fc\u3067\u753b\u50cf\u30a6\u30a3\u30f3\u30c9\u30a6\u306e\u30b5\u30a4\u30ba\u3092\u5909\u66f4",
+    "\ubc29\ud5a5\ud0a4\ub85c \uc774\ubbf8\uc9c0 \ucc3d \ud06c\uae30 \uc870\uc808",
+  ],
   imgurProxy: [
     "Proxy Imgur images",
     "\u4ee3\u7406\u52a0\u8f7d Imgur \u56fe\u7247",

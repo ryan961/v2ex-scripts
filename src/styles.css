@@ -889,31 +889,93 @@ button.vx-tag-chip:hover {
 }
 .vx-image-viewer {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
 }
 
 .vx-image-viewer .v2p-modal-main {
-  width: fit-content;
-  min-width: min(280px, 100%);
-  max-width: 100%;
-  height: auto;
-  max-height: 100%;
+  width: min(var(--vx-image-width, 960px), 100%);
+  height: min(var(--vx-image-height, 700px), 100%);
 }
 
 .vx-image-viewer .v2p-modal-content {
-  display: grid;
-  place-items: center;
+  overflow: auto;
+  display: flex;
+  min-height: 0;
 }
 
 .vx-image-viewer img {
   display: block;
+  flex: none;
   max-width: 100%;
-  max-height: calc(96dvh - 70px);
-  object-fit: contain;
+  max-height: 100%;
+  margin: auto;
+}
+
+.vx-image-viewer img.vx-zoomed {
+  max-width: none;
+  max-height: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.vx-image-viewer .v2p-modal-content:active img.vx-zoomed {
+  cursor: grabbing;
+}
+
+.vx-image-viewer .v2p-modal-footer {
+  flex: none;
+  gap: 6px;
+  justify-content: center;
+  padding: 6px 30px;
+}
+
+.vx-image-viewer .v2p-modal-footer button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-radius: 0;
+}
+
+.vx-image-viewer .v2p-modal-footer svg {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.vx-image-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--v2p-color-font-secondary);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.vx-image-resize:is(:hover, :focus-visible) {
+  color: var(--v2p-color-accent-600);
+  background: var(--v2p-color-button-background-hover);
+}
+
+.vx-image-viewer .v2p-modal-footer :is(button, .vx-image-resize):focus-visible {
+  outline: 2px solid var(--v2p-color-accent-600);
+  outline-offset: -2px;
 }
 
 .vx-image-viewer [role="status"] {
-  margin: 20px;
+  margin: auto;
+  padding: 20px;
 }
 
 :root:is([data-v2p-page="topic"], [data-v2p-preview="1"])

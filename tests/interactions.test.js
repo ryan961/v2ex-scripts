@@ -83,6 +83,7 @@ test("Polish preview markup uses a same-origin iframe and removes it on close", 
   const previewMask = document.querySelector(".v2p-modal-mask");
   embedded.querySelector(".reply_content img").click();
   assert.equal(document.querySelectorAll(".vx-image-viewer").length, 1);
+  assert.ok(document.querySelector(".vx-image-viewer .vx-image-resize"));
   assert.equal(previewMask.hasAttribute("inert"), true);
   const escape = () =>
     new window.KeyboardEvent("keydown", {
@@ -277,6 +278,95 @@ test("topic images open in place while ordinary links and emoji keep their behav
   assert.equal(viewer().querySelector("img").src, "https://www.v2ex.com/new.png");
   press(document, "Escape");
   window.close();
+});
+
+test("image preview zooms around the pointer and keeps zoom when the window is resized", () => {
+  const { window } = dom(
+    '<div id="Main"><div class="topic_content"><img src="/photo.png"></div></div>',
+  );
+  try {
+    const topic = document.getElementById("Main");
+    installImageViewer(topic);
+    topic.querySelector("img").click();
+    const viewer = document.querySelector(".vx-image-viewer");
+    const content = viewer.querySelector(".v2p-modal-content");
+    const image = content.querySelector("img");
+    const dialog = viewer.querySelector(".v2p-modal-main");
+    const grip = viewer.querySelector(".vx-image-resize");
+    const [decrease, increase, fit] = viewer.querySelectorAll(".v2p-modal-footer button");
+    for (const control of [decrease, increase, fit, grip]) {
+      assert.ok(control.title);
+      assert.equal(control.getAttribute("aria-label"), control.title);
+      assert.ok(control.querySelector('svg[aria-hidden="true"]'));
+    }
+    assert.equal(fit.textContent, fit.title);
+    const size = (node, fields) =>
+      Object.defineProperties(
+        node,
+        Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, { value }])),
+      );
+    size(viewer, { clientWidth: 1100, clientHeight: 820 });
+    size(dialog, { offsetWidth: 960, offsetHeight: 700 });
+    size(content, { offsetWidth: 800, offsetHeight: 400, clientWidth: 800, clientHeight: 400 });
+    size(image, { naturalWidth: 1600, naturalHeight: 800 });
+    content.getBoundingClientRect = () => ({ left: 0, top: 0 });
+    image.getBoundingClientRect = () => {
+      const width = parseFloat(image.style.width) || 800;
+      return { left: -content.scrollLeft, top: -content.scrollTop, width, height: width / 2 };
+    };
+    const wheel = (fields) =>
+      content.dispatchEvent(new window.WheelEvent("wheel", { cancelable: true, ...fields }));
+    assert.equal(increase.disabled, true);
+    assert.equal(wheel({ deltaY: -100 }), true);
+    image.dispatchEvent(new window.Event("load"));
+    assert.equal(increase.disabled, false);
+    assert.equal(wheel({ deltaX: 50, deltaY: -10 }), true);
+    assert.equal(wheel({ deltaY: -360, clientX: 200, clientY: 100 }), false);
+    const width = parseFloat(image.style.width);
+    assert.ok(width > 800);
+    assert.ok(Math.abs(content.scrollLeft - (width / 4 - 200)) < 0.01);
+    assert.ok(Math.abs(content.scrollTop - (width / 8 - 100)) < 0.01);
+    assert.equal(wheel({ deltaY: -12, ctrlKey: true, clientX: 200, clientY: 100 }), false);
+    assert.ok(parseFloat(image.style.width) > width);
+    const gesture = (type, scale) =>
+      content.dispatchEvent(Object.assign(new window.Event(type, { cancelable: true }), { scale }));
+    assert.equal(gesture("gesturestart", 1), false);
+    assert.equal(gesture("gesturechange", 1.25), false);
+    const zoomedWidth = image.style.width;
+    let captured = false;
+    grip.setPointerCapture = () => (captured = true);
+    grip.hasPointerCapture = () => captured;
+    const pointer = (type, clientX, clientY) =>
+      grip.dispatchEvent(
+        new window.PointerEvent(type, {
+          button: 0,
+          isPrimary: true,
+          pointerId: 1,
+          clientX,
+          clientY,
+        }),
+      );
+    pointer("pointerdown", 100, 100);
+    pointer("pointermove", 300, -200);
+    assert.equal(dialog.style.getPropertyValue("--vx-image-width"), "1100px");
+    assert.equal(dialog.style.getPropertyValue("--vx-image-height"), "240px");
+    assert.equal(image.style.width, zoomedWidth);
+    captured = false;
+    pointer("lostpointercapture");
+    grip.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight" }));
+    assert.equal(dialog.style.getPropertyValue("--vx-image-width"), "984px");
+    decrease.click();
+    assert.ok(parseFloat(image.style.width) < parseFloat(zoomedWidth));
+    fit.click();
+    assert.equal(image.style.width, "");
+    assert.equal(content.scrollLeft, 0);
+    assert.equal(content.scrollTop, 0);
+    image.dispatchEvent(new window.Event("error"));
+    assert.equal(increase.disabled, true);
+    assert.ok(viewer.querySelector('[role="status"]'));
+  } finally {
+    window.close();
+  }
 });
 
 test("editing one member updates all visible instances without duplicate controls", () => {
